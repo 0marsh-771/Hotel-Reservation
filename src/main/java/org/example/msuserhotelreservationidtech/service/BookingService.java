@@ -1,0 +1,117 @@
+package org.example.msuserhotelreservationidtech.service;
+
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.example.msuserhotelreservationidtech.dto.BookingRequestDto;
+import org.example.msuserhotelreservationidtech.dto.BookingResponseDto;
+import org.example.msuserhotelreservationidtech.entity.BookingEntity;
+import org.example.msuserhotelreservationidtech.entity.RoomEntity;
+import org.example.msuserhotelreservationidtech.mapper.BookingMapper;
+import org.example.msuserhotelreservationidtech.repository.BookingRepository;
+import org.example.msuserhotelreservationidtech.repository.RoomRepository;
+import org.example.msuserhotelreservationidtech.status.BookingStatus;
+import org.example.msuserhotelreservationidtech.status.RoomStatus;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@Service
+@Component
+@RequiredArgsConstructor
+public class BookingService {
+    private final BookingRepository bookingRepository;
+    private final BookingMapper bookingMapper;
+    private final RoomRepository roomRepository;
+
+    public BookingResponseDto getBookingById(Long theId){
+        var tempBooking = bookingRepository.findById(theId)
+                .orElseThrow(() -> new RuntimeException("Could not find the Booking"));
+
+        var mappedBooking = bookingMapper.toDto(tempBooking);
+
+        return mappedBooking;
+    }
+
+    public List<BookingResponseDto> getAllBookings(){
+        return bookingRepository.findAll().stream()
+                 .map(booking -> bookingMapper.toDto(booking))
+                 .toList();
+    }
+
+    @ResponseStatus(HttpStatus.CREATED)
+    public void addBooking(BookingRequestDto dto){
+
+       bookingRepository.save(bookingMapper.toEntity(dto));
+    }
+
+    public BookingResponseDto cancelBookingById(Long id){
+        var tempBooking = bookingRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Could not find the booking"));
+
+        if(tempBooking.getStatus() == BookingStatus.CANCELLED){
+            throw new RuntimeException("Booking is already Canceled");
+        }
+
+        if(tempBooking.getStatus() == BookingStatus.CHECKED_OUT){
+            throw new RuntimeException("You are already checked-out your booking cannot be canceled");
+        }
+
+        tempBooking.setStatus(BookingStatus.CANCELLED);
+
+        var savedBooking = bookingRepository.save(tempBooking);
+
+        return bookingMapper.toDto(savedBooking);
+    }
+
+    @Transactional
+    public void checkIn(Long id){
+        var tempBooking = bookingRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Could not find the booking"));
+
+        var tempRoom = roomRepository.findById(tempBooking.getRoomId())
+                .orElseThrow(() -> new RuntimeException("Could not find the room"));
+
+        if(tempBooking.getStatus() != BookingStatus.BOOKED){
+            throw new RuntimeException("You have to book the room before checking in");
+        }
+
+        var today = LocalDate.now();
+        var allowedCheckInDate = tempBooking.getCheckInDate();
+
+        if(today.isBefore(allowedCheckInDate)){
+            throw new RuntimeException("You can only check in at least at the check in date");
+        }
+
+        if(tempRoom.getStatus() == RoomStatus.MAINTENANCE){
+            throw new RuntimeException("You cant check in while the room is under the maintenance");
+        }
+
+        tempBooking.setStatus(BookingStatus.CHECKED_IN);
+        tempRoom.setStatus(RoomStatus.OCCUPIED);
+
+        bookingRepository.save(tempBooking);
+        roomRepository.save(tempRoom);
+    }
+
+    public void checkOut(Long id){
+        var tempBooking = bookingRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Could not find the booking"));
+
+        var tempRoom = roomRepository.findById(tempBooking.getRoomId())
+                .orElseThrow(() -> new RuntimeException("Could not find the room"));
+
+        if(tempBooking.getStatus() != BookingStatus.CHECKED_IN){
+            throw new RuntimeException("You have to be checked_in the room before checking out");
+        }
+
+        tempBooking.setStatus(BookingStatus.CHECKED_OUT);
+        tempRoom.setStatus(RoomStatus.AVAILABLE);
+
+        bookingRepository.save(tempBooking);
+        roomRepository.save(tempRoom);
+    }
+}

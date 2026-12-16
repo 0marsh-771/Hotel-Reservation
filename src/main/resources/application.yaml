@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: ms-user-hotelReservation-idtech
+  datasource:
+      driver-class-name: org.postgresql.Driver
+      url: jdbc:postgresql://localhost:5432/postgres
+      username: omar
+      password: 1234
+  jpa:
+      database-platform: org.hibernate.dialect.PostgreSQLDialect
+  liquibase:
+      change-log: classpath:db/liquibase/changelog-master.yaml
+server:
+  port: 9092
