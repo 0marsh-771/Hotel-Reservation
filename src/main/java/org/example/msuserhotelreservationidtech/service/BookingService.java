@@ -113,4 +113,66 @@ public class BookingService {
         bookingRepository.save(tempBooking);
         roomRepository.save(tempRoom);
     }
+
+    public void roomMaintenance(Long id){
+        var tempRoom = roomRepository.findById(id)
+                .orElseThrow(() -> new RoomNotFoundException("Could not find the room"));
+
+        if(tempRoom.getStatus() == RoomStatus.OCCUPIED){
+            throw new CantMaintainRoomException("Cant mark for maintenance while the room is occupied");
+        }
+
+        tempRoom.setStatus(RoomStatus.MAINTENANCE);
+
+        roomRepository.save(tempRoom);
+    }
+
+    public void availRoom(Long id){
+        var tempRoom = roomRepository.findById(id)
+                .orElseThrow(() -> new RoomNotFoundException("Could not find the room"));
+
+        if(tempRoom.getStatus() != RoomStatus.MAINTENANCE){
+            throw new AvailRoomNotAllowedException("To avail the room it should be under maintenance");
+        }
+
+        tempRoom.setStatus(RoomStatus.AVAILABLE);
+
+        roomRepository.save(tempRoom);
+    }
+
+    public List<BookingResponseDto> filterBookings(
+            String email,
+            String firstName,
+            String lastName,
+            Long roomId,
+            BookingStatus status,
+            LocalDate checkIn,
+            LocalDate checkOut){
+
+        return bookingRepository.findAll().stream()
+                .filter(booking ->
+                        email == null || booking.getEmail().equalsIgnoreCase(email))
+
+                .filter(booking ->
+                        firstName == null || booking.getFirstName().equalsIgnoreCase(firstName))
+
+                .filter(booking ->
+                        lastName == null || booking.getLastName().equalsIgnoreCase(lastName))
+
+                .filter(booking ->
+                        roomId == null || booking.getRoomId().equals(roomId))
+
+                .filter(booking ->
+                        status == null || booking.getStatus() == status)
+
+                .filter(booking ->
+                        checkIn == null || booking.getCheckInDate().equals(checkIn))
+
+                .filter(booking ->
+                        checkOut == null || booking.getCheckOutDate().equals(checkOut))
+
+                .map(bookingMapper::toDto)
+
+                .toList();
+    }
 }

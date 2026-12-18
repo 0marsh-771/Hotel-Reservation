@@ -11,33 +11,45 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BookingNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public GlobalExceptionResponse handleBookingNotFoundException(BookingNotFoundException ex){
-        return new GlobalExceptionResponse(ex.getMessage(), ExceptionConstants.BOOKING_NOT_FOUND_EXCEPTION_CODE);
+    public GeneralExceptionResponse handleBookingNotFoundException(BookingNotFoundException ex){
+        return new GeneralExceptionResponse(ex.getMessage(), ExceptionConstants.BOOKING_NOT_FOUND_EXCEPTION_CODE);
     }
 
-    @ExceptionHandler(BookingNotFoundException.class)
+    @ExceptionHandler(RoomNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public GlobalExceptionResponse handleRoomNotFoundException(RoomNotFoundException ex){
-        return new GlobalExceptionResponse(ex.getMessage(), ExceptionConstants.ROOM_NOT_FOUND_EXCEPTION_CODE);
+    public GeneralExceptionResponse handleRoomNotFoundException(RoomNotFoundException ex){
+        return new GeneralExceptionResponse(ex.getMessage(), ExceptionConstants.ROOM_NOT_FOUND_EXCEPTION_CODE);
     }
 
     @ExceptionHandler(CheckOutNotAllowedException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public GlobalExceptionResponse handleCheckOutNotAllowedException(CheckOutNotAllowedException ex){
-        return new GlobalExceptionResponse(ex.getMessage(), ExceptionConstants.CHECK_OUT_NOT_ALLOWED_EXCEPTION_CODE);
+    public GeneralExceptionResponse handleCheckOutNotAllowedException(CheckOutNotAllowedException ex){
+        return new GeneralExceptionResponse(ex.getMessage(), ExceptionConstants.CHECK_OUT_NOT_ALLOWED_EXCEPTION_CODE);
     }
 
 
     @ExceptionHandler(CheckInNotAllowedException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public GlobalExceptionResponse handleCheckInNotAllowedException(CheckInNotAllowedException ex){
-        return new GlobalExceptionResponse(ex.getMessage(), ExceptionConstants.CHECK_IN_NOT_ALLOWED_EXCEPTION_CODE);
+    public GeneralExceptionResponse handleCheckInNotAllowedException(CheckInNotAllowedException ex){
+        return new GeneralExceptionResponse(ex.getMessage(), ExceptionConstants.CHECK_IN_NOT_ALLOWED_EXCEPTION_CODE);
     }
 
     @ExceptionHandler(CancelationNotAllowedException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public GlobalExceptionResponse handleCancelationNotAllowed(CancelationNotAllowedException ex){
-        return new GlobalExceptionResponse(ex.getMessage(), ExceptionConstants.CANCELATION_NOT_ALLOWED_EXCEPTION_CODE);
+    public GeneralExceptionResponse handleCancelationNotAllowed(CancelationNotAllowedException ex){
+        return new GeneralExceptionResponse(ex.getMessage(), ExceptionConstants.CANCELATION_NOT_ALLOWED_EXCEPTION_CODE);
+    }
+
+    @ExceptionHandler(CantMaintainRoomException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public GeneralExceptionResponse handleMaintenanceNotAllowedException(CantMaintainRoomException ex){
+        return new GeneralExceptionResponse(ex.getMessage(), ExceptionConstants.CANT_MAINTAIN_ROOM_EXCEPTION_CODE);
+    }
+
+    @ExceptionHandler(AvailRoomNotAllowedException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public GeneralExceptionResponse handleAvailRoomNotAllowedException(AvailRoomNotAllowedException ex){
+        return new GeneralExceptionResponse(ex.getMessage(), ExceptionConstants.AVAIL_ROOM_NOT_ALLOWED_EXCEPTION_CODE);
     }
 
 }

@@ -4,8 +4,10 @@ import lombok.RequiredArgsConstructor;
 import org.example.msuserhotelreservationidtech.dto.BookingRequestDto;
 import org.example.msuserhotelreservationidtech.dto.BookingResponseDto;
 import org.example.msuserhotelreservationidtech.service.BookingService;
+import org.example.msuserhotelreservationidtech.status.BookingStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -43,5 +45,27 @@ public class BookingController {
     @PatchMapping("/{id}/checkOut")
     public void checkOut(@PathVariable Long id){
         bookingService.checkOut(id);
+    }
+
+    @GetMapping("/filter")
+    public List<BookingResponseDto> filterBookings(
+            @RequestParam(required = false) String email,
+            @RequestParam(required = false) String firstName,
+            @RequestParam(required = false) String lastName,
+            @RequestParam(required = false) Long roomId,
+            @RequestParam(required = false) BookingStatus status,
+            @RequestParam(required = false) LocalDate checkIn,
+            @RequestParam(required = false)  LocalDate checkOut
+            ){
+
+        return bookingService.filterBookings(
+                email,
+                firstName,
+                lastName,
+                roomId,
+                status,
+                checkIn,
+                checkOut
+        );
     }
 }
