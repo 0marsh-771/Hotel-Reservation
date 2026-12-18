@@ -4,8 +4,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.example.msuserhotelreservationidtech.dto.BookingRequestDto;
 import org.example.msuserhotelreservationidtech.dto.BookingResponseDto;
-import org.example.msuserhotelreservationidtech.entity.BookingEntity;
-import org.example.msuserhotelreservationidtech.entity.RoomEntity;
+import org.example.msuserhotelreservationidtech.exception.*;
 import org.example.msuserhotelreservationidtech.mapper.BookingMapper;
 import org.example.msuserhotelreservationidtech.repository.BookingRepository;
 import org.example.msuserhotelreservationidtech.repository.RoomRepository;
@@ -29,7 +28,7 @@ public class BookingService {
 
     public BookingResponseDto getBookingById(Long theId){
         var tempBooking = bookingRepository.findById(theId)
-                .orElseThrow(() -> new RuntimeException("Could not find the Booking"));
+                .orElseThrow(() -> new BookingNotFoundException("Could not find the Booking"));
 
         var mappedBooking = bookingMapper.toDto(tempBooking);
 
@@ -50,14 +49,14 @@ public class BookingService {
 
     public BookingResponseDto cancelBookingById(Long id){
         var tempBooking = bookingRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Could not find the booking"));
+                .orElseThrow(() -> new BookingNotFoundException("Could not find the booking"));
 
         if(tempBooking.getStatus() == BookingStatus.CANCELLED){
-            throw new RuntimeException("Booking is already Canceled");
+            throw new CancelationNotAllowedException("Booking is already Canceled");
         }
 
         if(tempBooking.getStatus() == BookingStatus.CHECKED_OUT){
-            throw new RuntimeException("You are already checked-out your booking cannot be canceled");
+            throw new CancelationNotAllowedException("You are already checked-out your booking cannot be canceled");
         }
 
         tempBooking.setStatus(BookingStatus.CANCELLED);
@@ -70,24 +69,24 @@ public class BookingService {
     @Transactional
     public void checkIn(Long id){
         var tempBooking = bookingRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Could not find the booking"));
+                .orElseThrow(() -> new BookingNotFoundException("Could not find the booking"));
 
         var tempRoom = roomRepository.findById(tempBooking.getRoomId())
-                .orElseThrow(() -> new RuntimeException("Could not find the room"));
+                .orElseThrow(() -> new RoomNotFoundException("Could not find the room"));
 
         if(tempBooking.getStatus() != BookingStatus.BOOKED){
-            throw new RuntimeException("You have to book the room before checking in");
+            throw new CheckInNotAllowedException("You have to book the room before checking in");
         }
 
         var today = LocalDate.now();
         var allowedCheckInDate = tempBooking.getCheckInDate();
 
         if(today.isBefore(allowedCheckInDate)){
-            throw new RuntimeException("You can only check in at least at the check in date");
+            throw new CheckInNotAllowedException("You can only check in at least at the check in date");
         }
 
         if(tempRoom.getStatus() == RoomStatus.MAINTENANCE){
-            throw new RuntimeException("You cant check in while the room is under the maintenance");
+            throw new CheckInNotAllowedException("You cant check in while the room is under the maintenance");
         }
 
         tempBooking.setStatus(BookingStatus.CHECKED_IN);
@@ -99,13 +98,13 @@ public class BookingService {
 
     public void checkOut(Long id){
         var tempBooking = bookingRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Could not find the booking"));
+                .orElseThrow(() -> new BookingNotFoundException("Could not find the booking"));
 
         var tempRoom = roomRepository.findById(tempBooking.getRoomId())
-                .orElseThrow(() -> new RuntimeException("Could not find the room"));
+                .orElseThrow(() -> new RoomNotFoundException("Could not find the room"));
 
         if(tempBooking.getStatus() != BookingStatus.CHECKED_IN){
-            throw new RuntimeException("You have to be checked_in the room before checking out");
+            throw new CheckOutNotAllowedException("You have to be checked_in the room before checking out");
         }
 
         tempBooking.setStatus(BookingStatus.CHECKED_OUT);
