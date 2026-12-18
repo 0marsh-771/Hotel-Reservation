@@ -1,0 +1,45 @@
+databaseChangeLog:
+  - changeSet:
+      id: Create Lost&Found Table
+      author: Omar Shiralizade
+      changes:
+        - createTable:
+            tableName: lost_and_found
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: room_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: item_name
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: item_description
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: found_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: found_by
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(32)
+                  constraints:
+                    nullable: false

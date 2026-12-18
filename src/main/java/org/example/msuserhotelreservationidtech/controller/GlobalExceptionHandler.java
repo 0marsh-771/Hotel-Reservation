@@ -52,4 +52,16 @@ public class GlobalExceptionHandler {
         return new GeneralExceptionResponse(ex.getMessage(), ExceptionConstants.AVAIL_ROOM_NOT_ALLOWED_EXCEPTION_CODE);
     }
 
+    @ExceptionHandler(ItemNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public GeneralExceptionResponse handleItemNotFoundResponse(ItemNotFoundException ex){
+        return new GeneralExceptionResponse(ex.getMessage(), ExceptionConstants.ITEM_NOT_FOUND_EXCEPTION_CODE);
+    }
+
+    @ExceptionHandler(SameStatusException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public GeneralExceptionResponse handleStatusSameException(SameStatusException ex){
+        return new GeneralExceptionResponse(ex.getMessage(), ExceptionConstants.SAME_STATUS_EXCEPTION_CODE);
+    }
+
 }
